@@ -35,6 +35,11 @@ dependencies:
   cupertino_icons: ^1.0.8
   material_design_icons_flutter: ^7.0.7296
 
+  # Social Authentication
+  google_sign_in: ^6.2.1
+  flutter_facebook_auth: ^7.1.1
+  sign_in_with_apple: ^6.1.2
+
   # State Management
   provider: ^6.1.2
   riverpod: ^2.5.1

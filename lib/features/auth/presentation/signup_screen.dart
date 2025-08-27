@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:io';
 
 import '../../../core/services/firebase_service.dart';
+import '../../../core/services/social_auth_service.dart';
 import '../../../shared/themes/app_theme.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
@@ -290,6 +293,24 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         : const Text('Create Account'),
                   ),
                 ),
+                const SizedBox(height: 24),
+                // Divider
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'OR',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                // Social Sign Up Buttons
+                _buildSocialSignUpButtons(),
                 const SizedBox(height: 16),
                 // Terms and Privacy
                 Text(
@@ -302,6 +323,234 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSocialSignUpButtons() {
+    return Column(
+      children: [
+        // Google Sign Up
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: OutlinedButton.icon(
+            onPressed: _isLoading ? null : _signUpWithGoogle,
+            icon: Image.asset(
+              'assets/icons/google_logo.png',
+              height: 24,
+              width: 24,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.g_mobiledata,
+                size: 24,
+                color: Colors.red,
+              ),
+            ),
+            label: const Text('Sign up with Google'),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: Colors.grey[300]!),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Facebook Sign Up
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: OutlinedButton.icon(
+            onPressed: _isLoading ? null : _signUpWithFacebook,
+            icon: const Icon(
+              Icons.facebook,
+              size: 24,
+              color: Color(0xFF1877F2),
+            ),
+            label: const Text('Sign up with Facebook'),
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(color: Colors.grey[300]!),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Apple Sign Up (only show on iOS/macOS)
+        if (Platform.isIOS || Platform.isMacOS)
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: OutlinedButton.icon(
+              onPressed: _isLoading ? null : _signUpWithApple,
+              icon: const Icon(
+                Icons.apple,
+                size: 24,
+                color: Colors.black,
+              ),
+              label: const Text('Sign up with Apple'),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: Colors.grey[300]!),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _signUpWithGoogle() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final userCredential = await SocialAuthService().signInWithGoogle();
+      if (userCredential != null && userCredential.user != null) {
+        // Create user document in Firestore for new social users
+        await _createUserDocument(userCredential.user!, 'google');
+
+        if (mounted) {
+          Navigator.of(context).pop(); // Go back to login screen
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Account created successfully with Google!'),
+              backgroundColor: AppTheme.successColor,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Google sign up failed: ${e.toString()}'),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _signUpWithFacebook() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final userCredential = await SocialAuthService().signInWithFacebook();
+      if (userCredential != null && userCredential.user != null) {
+        // Create user document in Firestore for new social users
+        await _createUserDocument(userCredential.user!, 'facebook');
+
+        if (mounted) {
+          Navigator.of(context).pop(); // Go back to login screen
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Account created successfully with Facebook!'),
+              backgroundColor: AppTheme.successColor,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Facebook sign up failed: ${e.toString()}'),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _signUpWithApple() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final userCredential = await SocialAuthService().signInWithApple();
+      if (userCredential != null && userCredential.user != null) {
+        // Create user document in Firestore for new social users
+        await _createUserDocument(userCredential.user!, 'apple');
+
+        if (mounted) {
+          Navigator.of(context).pop(); // Go back to login screen
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Account created successfully with Apple!'),
+              backgroundColor: AppTheme.successColor,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Apple sign up failed: ${e.toString()}'),
+            backgroundColor: AppTheme.errorColor,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _createUserDocument(User user, String provider) async {
+    // Create user document in Firestore for social sign-up
+    await FirebaseService().createDocument(
+      'users',
+      user.uid,
+      {
+        'id': user.uid,
+        'email': user.email,
+        'displayName': user.displayName ?? 'User',
+        'photoUrl': user.photoURL,
+        'role': _isCoach ? 'coach' : 'user',
+        'createdAt': DateTime.now().toIso8601String(),
+        'updatedAt': DateTime.now().toIso8601String(),
+        'isActive': true,
+        'authProvider': provider,
+        'profile': {
+          'firstName': user.displayName?.split(' ').first ?? '',
+          'lastName': (user.displayName?.split(' ').length ?? 0) > 1
+              ? user.displayName!.split(' ').last
+              : '',
+        },
+        'preferences': {
+          'stepGoal': 10000,
+          'waterGoal': 8,
+          'sleepGoal': 8,
+          'notificationsEnabled': true,
+          'dataShareWithCoach': false,
+          'sharedDataTypes': [],
+          'units': 'metric',
+          'theme': 'system',
+        },
+        'coachIds': [],
+      },
     );
   }
 }

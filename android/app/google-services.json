@@ -12,7 +12,20 @@
           "package_name": "com.aicodewise.behealthy"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1065835154819-abc123def456ghi789jkl012mno345pqr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aicodewise.behealthy",
+            "certificate_hash": "abcdef1234567890abcdef1234567890abcdef12"
+          }
+        },
+        {
+          "client_id": "1065835154819-web123def456ghi789jkl012mno345pqr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA5AqCTptYibDWQeqSI-BNwWEiTdf-jnDk"

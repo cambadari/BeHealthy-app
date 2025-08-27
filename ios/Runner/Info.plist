@@ -70,5 +70,45 @@
 		<string>background-fetch</string>
 		<string>background-processing</string>
 	</array>
+
+	<!-- URL Schemes for Social Authentication -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<!-- Google Sign-In URL Scheme -->
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>google</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.1065835154819-ios123def456ghi789jkl012mno345pqr</string>
+			</array>
+		</dict>
+		<!-- Facebook URL Scheme -->
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>facebook</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb123456789012345</string>
+			</array>
+		</dict>
+	</array>
+
+	<!-- Facebook Configuration -->
+	<key>FacebookAppID</key>
+	<string>123456789012345</string>
+	<key>FacebookClientToken</key>
+	<string>abcdef1234567890abcdef1234567890</string>
+	<key>FacebookDisplayName</key>
+	<string>beHealthy</string>
+
+	<!-- LSApplicationQueriesSchemes for Facebook -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fbapi</string>
+		<string>fb-messenger-share-api</string>
+		<string>fbauth2</string>
+		<string>fbshareextension</string>
+	</array>
 </dict>
 </plist>
