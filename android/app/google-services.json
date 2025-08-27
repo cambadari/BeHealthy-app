@@ -14,15 +14,15 @@
       },
       "oauth_client": [
         {
-          "client_id": "1065835154819-abc123def456ghi789jkl012mno345pqr.apps.googleusercontent.com",
+          "client_id": "1065835154819-q5d6p99r2t1sls1g0hopknuumm04a793.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.aicodewise.behealthy",
-            "certificate_hash": "abcdef1234567890abcdef1234567890abcdef12"
+            "certificate_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
           }
         },
         {
-          "client_id": "1065835154819-web123def456ghi789jkl012mno345pqr.apps.googleusercontent.com",
+          "client_id": "1065835154819-n65qkddgg7d9lbfs9qo1g969f9d572tb.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -33,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1065835154819-n65qkddgg7d9lbfs9qo1g969f9d572tb.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1065835154819-gh5ao3r7ba5nr1470a3ga68k5kkup2p1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.aicodewise.BeHealthy"
+              }
+            }
+          ]
         }
       }
     }

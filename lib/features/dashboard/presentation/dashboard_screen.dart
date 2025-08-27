@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../core/services/firebase_service.dart';
+import '../../../core/services/health_service.dart';
+import '../../../core/services/coach_service.dart';
 import '../../../shared/themes/app_theme.dart';
+import '../../../shared/models/user_model.dart';
 import '../../step_counter/presentation/step_counter_screen.dart';
 import '../../health_coach/presentation/coach_screen.dart';
+import '../../coach/presentation/find_coach_screen.dart';
 import '../../profile/presentation/profile_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -62,11 +66,64 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 }
 
-class DashboardHomeScreen extends ConsumerWidget {
+class DashboardHomeScreen extends ConsumerStatefulWidget {
   const DashboardHomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardHomeScreen> createState() => _DashboardHomeScreenState();
+}
+
+class _DashboardHomeScreenState extends ConsumerState<DashboardHomeScreen> {
+  final HealthService _healthService = HealthService();
+  final CoachService _coachService = CoachService();
+
+  int _todaySteps = 0;
+  bool _isLoadingSteps = true;
+  bool _hasCoach = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTodayData();
+    _checkCoachStatus();
+  }
+
+  Future<void> _loadTodayData() async {
+    try {
+      final steps = await _healthService.getStepsForDate(DateTime.now());
+      setState(() {
+        _todaySteps = steps;
+        _isLoadingSteps = false;
+      });
+
+      // Sync steps to Firestore
+      await _healthService.syncTodaysSteps();
+    } catch (e) {
+      setState(() => _isLoadingSteps = false);
+      print('Error loading today\'s data: $e');
+    }
+  }
+
+  Future<void> _checkCoachStatus() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+
+      final userDoc = await FirebaseService().getDocument('users', user.uid);
+      if (userDoc.exists) {
+        final userData = userDoc.data() as Map<String, dynamic>;
+        final coachIds = List<String>.from(userData['coachIds'] ?? []);
+        setState(() {
+          _hasCoach = coachIds.isNotEmpty;
+        });
+      }
+    } catch (e) {
+      print('Error checking coach status: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     
     return Scaffold(
@@ -124,11 +181,11 @@ class DashboardHomeScreen extends ConsumerWidget {
                 _buildMetricCard(
                   context,
                   'Steps',
-                  '0',
+                  _isLoadingSteps ? '--' : _todaySteps.toString(),
                   '/ 10,000',
                   Icons.directions_walk,
                   AppTheme.stepsColor,
-                  0.0,
+                  _isLoadingSteps ? null : _todaySteps / 10000,
                 ),
                 _buildMetricCard(
                   context,
@@ -160,7 +217,11 @@ class DashboardHomeScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 20),
-            
+
+            // Coach Section
+            _buildCoachSection(context),
+            const SizedBox(height: 20),
+
             // Quick Actions
             Text(
               'Quick Actions',
@@ -222,6 +283,77 @@ class DashboardHomeScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCoachSection(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.person_outline,
+                  color: AppTheme.primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Health Coach',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_hasCoach) ...[
+              Row(
+                children: [
+                  Icon(
+                    Icons.check_circle,
+                    color: Colors.green,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Connected with your coach',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Your daily steps are automatically shared with your coach',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey[600],
+                ),
+              ),
+            ] else ...[
+              Text(
+                'Connect with a health coach to get personalized guidance',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const FindCoachScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.search),
+                  label: const Text('Find a Coach'),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -11,6 +11,7 @@ class AppConstants {
   static const String messagesCollection = 'messages';
   static const String notificationsCollection = 'notifications';
   static const String coachClientCollection = 'coach_client_relationships';
+  static const String sharedHealthDataCollection = 'shared_health_data';
 
   // Health Data Types
   static const String stepsType = 'steps';
